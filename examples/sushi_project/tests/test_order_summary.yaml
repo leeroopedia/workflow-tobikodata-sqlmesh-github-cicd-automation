@@ -1,0 +1,35 @@
+# Unit test for the order_summary model.
+#
+# This test verifies that the aggregation logic correctly computes
+# daily revenue metrics from raw order data. The bot's run_tests
+# step executes these tests automatically on every PR update.
+
+test_order_summary_basic:
+  model: sushi.order_summary
+  inputs:
+    sushi.raw_orders:
+      - order_id: 1
+        customer_id: 101
+        order_date: "2024-01-15"
+        total_amount: 25.50
+        status: "completed"
+      - order_id: 2
+        customer_id: 102
+        order_date: "2024-01-15"
+        total_amount: 42.00
+        status: "completed"
+      - order_id: 3
+        customer_id: 103
+        order_date: "2024-01-15"
+        total_amount: 30.00
+        status: "cancelled"
+  outputs:
+    query:
+      - order_date: "2024-01-15"
+        total_orders: 2
+        unique_customers: 2
+        total_revenue: 67.50
+        avg_order_value: 33.75
+  vars:
+    start_date: "2024-01-15"
+    end_date: "2024-01-15"

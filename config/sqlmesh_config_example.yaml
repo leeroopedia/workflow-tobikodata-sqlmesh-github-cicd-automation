@@ -1,0 +1,40 @@
+# Example SQLMesh project configuration with CI/CD bot settings.
+#
+# This is a complete config.yaml example showing how to integrate the
+# GitHub CI/CD bot with your SQLMesh project. Copy this to your project
+# root and adjust the gateway/connection settings for your warehouse.
+
+# Gateway configuration - defines how SQLMesh connects to your data warehouse
+gateways:
+  local:
+    connection:
+      type: duckdb
+      database: ./db.duckdb
+
+# Default gateway to use
+default_gateway: local
+
+# Model defaults applied to all models unless overridden
+model_defaults:
+  dialect: duckdb
+  start: "2024-01-01"
+
+# CI/CD Bot configuration
+cicd_bot:
+  type: github
+  invalidate_environment_after_deploy: true
+  enable_deploy_command: false
+  skip_pr_backfill: true
+  auto_categorize_changes:
+    external: full
+    python: indirect
+    sql: indirect
+    seed: full
+
+# Users with approval roles
+# Uncomment and configure to require specific approvers before deployment
+# users:
+#   - username: data_lead
+#     github_username: your-github-username
+#     roles:
+#       - required_approver

@@ -1,0 +1,84 @@
+# SQLMesh GitHub CI/CD Bot Configuration
+#
+# This file configures the behavior of the SQLMesh CI/CD bot when it runs
+# as part of your GitHub Actions workflow. Place this in your SQLMesh project's
+# config.yaml under the `cicd_bot` key, or use this as a standalone reference.
+#
+# Documentation: https://sqlmesh.readthedocs.io/en/stable/integrations/github/
+
+cicd_bot:
+  # Bot type (currently only "github" is supported)
+  type: github
+
+  # --------------------------------------------------------------------------
+  # Deployment Settings
+  # --------------------------------------------------------------------------
+
+  # Whether to invalidate (garbage-collect) the PR environment after
+  # a successful production deployment. Recommended to keep true.
+  invalidate_environment_after_deploy: true
+
+  # Enable the /deploy command in PR comments to trigger production deployment.
+  # Requires merge_method to be set.
+  enable_deploy_command: false
+
+  # How to merge the PR after successful deployment (merge, squash, rebase).
+  # Required if enable_deploy_command is true.
+  # merge_method: squash
+
+  # Optional namespace prefix for bot commands (e.g., "sqlmesh" makes the
+  # command "sqlmesh/deploy" instead of just "/deploy").
+  # command_namespace: sqlmesh
+
+  # --------------------------------------------------------------------------
+  # PR Environment Settings
+  # --------------------------------------------------------------------------
+
+  # Skip backfilling data in PR environments. When true, PR environments
+  # are created without loading historical data, making PR checks faster.
+  skip_pr_backfill: true
+
+  # Include unmodified models in the PR environment plan.
+  # pr_include_unmodified: false
+
+  # Default start date for PR environment backfills.
+  # Useful to limit the scope of data loaded into PR environments.
+  # default_pr_start: "2024-01-01"
+
+  # Custom name prefix for PR environments. Defaults to the repository name.
+  # pr_environment_name: my_project
+
+  # --------------------------------------------------------------------------
+  # Production Settings
+  # --------------------------------------------------------------------------
+
+  # Run `sqlmesh run` after deploying to production (processes pending intervals).
+  run_on_deploy_to_prod: false
+
+  # Check if the branch is blocked (e.g., by branch protection rules) before
+  # deploying. Set to false if you handle this via other mechanisms.
+  check_if_blocked_on_deploy_to_prod: true
+
+  # --------------------------------------------------------------------------
+  # Change Categorization
+  # --------------------------------------------------------------------------
+
+  # Automatically categorize model changes to avoid manual intervention.
+  # Without this, uncategorized changes will block the PR environment.
+  auto_categorize_changes:
+    external: full
+    python: indirect
+    sql: indirect
+    seed: full
+
+# --------------------------------------------------------------------------
+# Required Approvers (defined in users section of config.yaml)
+# --------------------------------------------------------------------------
+# To require specific GitHub users to approve before deployment,
+# add them to the users section of your SQLMesh config.yaml:
+#
+# users:
+#   - username: data_lead
+#     github_username: data-lead-gh
+#     roles:
+#       - required_approver

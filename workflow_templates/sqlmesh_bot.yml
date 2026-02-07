@@ -1,0 +1,101 @@
+# SQLMesh CI/CD Bot - GitHub Actions Workflow
+#
+# This workflow automates the SQLMesh CI/CD process on pull requests:
+#   1. Runs unit tests on every PR update
+#   2. Creates/updates an isolated PR environment
+#   3. Generates a production deployment plan preview
+#   4. Deploys to production upon approval
+#
+# Setup:
+#   1. Copy this file to .github/workflows/ in your SQLMesh project
+#   2. Configure the required secrets (see below)
+#   3. Adjust the SQLMesh project path if not at the repo root
+#
+# Required GitHub Secrets:
+#   - SQLMESH_GITHUB_TOKEN: A GitHub token with repo access (or use GITHUB_TOKEN)
+#   - Add warehouse-specific secrets (e.g., SNOWFLAKE_PASSWORD) as needed
+#
+# Documentation: https://sqlmesh.readthedocs.io/en/stable/integrations/github/
+
+name: SQLMesh Bot
+
+on:
+  pull_request:
+    types:
+      - synchronize
+      - opened
+      - reopened
+      - closed
+  pull_request_review:
+    types:
+      - submitted
+
+# Prevent concurrent runs for the same PR to avoid race conditions
+concurrency:
+  group: sqlmesh-bot-${{ github.event.pull_request.number || github.event.issue.number }}
+  cancel-in-progress: true
+
+jobs:
+  sqlmesh:
+    name: SQLMesh CI/CD
+    runs-on: ubuntu-latest
+    # Skip closed PRs that aren't merged (only run on closed if merged)
+    if: >
+      github.event.action != 'closed' ||
+      github.event.pull_request.merged == true
+
+    permissions:
+      contents: read
+      checks: write
+      pull-requests: write
+      issues: write
+
+    env:
+      # GitHub API URLs (automatically set by GitHub Actions)
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GITHUB_GRAPHQL_URL: https://api.github.com/graphql
+
+      # -----------------------------------------------------------
+      # Warehouse credentials - uncomment and configure as needed
+      # -----------------------------------------------------------
+
+      # DuckDB (no credentials needed - great for testing)
+      # No environment variables required
+
+      # Snowflake
+      # SNOWFLAKE_ACCOUNT: ${{ secrets.SNOWFLAKE_ACCOUNT }}
+      # SNOWFLAKE_USER: ${{ secrets.SNOWFLAKE_USER }}
+      # SNOWFLAKE_PASSWORD: ${{ secrets.SNOWFLAKE_PASSWORD }}
+      # SNOWFLAKE_WAREHOUSE: ${{ secrets.SNOWFLAKE_WAREHOUSE }}
+      # SNOWFLAKE_DATABASE: ${{ secrets.SNOWFLAKE_DATABASE }}
+
+      # BigQuery
+      # GOOGLE_APPLICATION_CREDENTIALS: ${{ secrets.GCP_SA_KEY_PATH }}
+
+      # Databricks
+      # DATABRICKS_SERVER_HOSTNAME: ${{ secrets.DATABRICKS_SERVER_HOSTNAME }}
+      # DATABRICKS_HTTP_PATH: ${{ secrets.DATABRICKS_HTTP_PATH }}
+      # DATABRICKS_ACCESS_TOKEN: ${{ secrets.DATABRICKS_ACCESS_TOKEN }}
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          pip install --upgrade pip
+          pip install "sqlmesh[github]"
+
+      - name: Run SQLMesh CI/CD Bot
+        run: |
+          # Run all bot commands in the correct order:
+          #   1. Run unit tests
+          #   2. Create/update PR environment
+          #   3. Generate production plan preview
+          #   4. Deploy to production (if approved)
+          sqlmesh_cicd github run-all

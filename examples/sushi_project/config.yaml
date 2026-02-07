@@ -1,0 +1,27 @@
+# Example SQLMesh project configuration with CI/CD bot enabled.
+#
+# This is a complete working example using DuckDB (no external credentials needed).
+# Copy this project to test the CI/CD bot locally.
+
+gateways:
+  local:
+    connection:
+      type: duckdb
+      database: ./db.duckdb
+
+default_gateway: local
+
+model_defaults:
+  dialect: duckdb
+  start: "2024-01-01"
+
+cicd_bot:
+  type: github
+  invalidate_environment_after_deploy: true
+  enable_deploy_command: false
+  skip_pr_backfill: true
+  auto_categorize_changes:
+    external: full
+    python: indirect
+    sql: indirect
+    seed: full
